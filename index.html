@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis Costo-Beneficio Interactivo | POSIJET® — SOLCA Cuenca</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+:root {
+  --navy:     #1B3A6B;
+  --blue:     #007DB8;
+  --teal:     #00A0C6;
+  --orange:   #F37021;
+  --green:    #27AE60;
+  --red:      #C0392B;
+  --amber:    #E67E22;
+  --bg:       #F4F7FB;
+  --surface:  #FFFFFF;
+  --border:   #DDE3EE;
+  --text:     #1A2233;
+  --muted:    #6B7A99;
+  --mono:     'DM Mono', monospace;
+  --sans:     'Inter', sans-serif;
+  --shadow:   0 2px 12px rgba(27,58,107,.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#0d2347 0%,#1B3A6B 60%,#1a5588 100%);
+  padding:0;overflow:hidden;position:relative;
+}
+.header-inner{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:28px 52px;gap:24px;flex-wrap:wrap;position:relative;z-index:1;
+}
+.header-logos{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.header-logos img{height:48px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+.header-logos .sep{width:1px;height:40px;background:rgba(255,255,255,.2)}
+.header-title{color:#fff;text-align:right}
+.header-title .eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:4px}
+.header-title h1{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.header-title h1 span{color:#5ec9f0}
+.header-title .sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px}
+.header-strip{height:4px;background:linear-gradient(90deg,var(--orange),var(--blue),var(--teal))}
+
+/* DISCLAIMER */
+.disclaimer{
+  background:#FFF8E1;border-left:4px solid var(--amber);
+  padding:10px 52px;font-size:11.5px;color:#5c3d00;display:flex;align-items:center;gap:10px;
+}
+
+/* LAYOUT */
+.wrapper{max-width:1180px;margin:0 auto;padding:40px 52px}
+section{margin-bottom:52px}
+.section-label{
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:14px;padding-bottom:10px;
+  border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px;
+}
+.section-label .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ── SIMULATOR HERO ── */
+.simulator-hero{
+  background:linear-gradient(135deg,#0d2347 0%,#1B3A6B 100%);
+  border-radius:16px;padding:36px 40px;color:#fff;
+  box-shadow:0 8px 32px rgba(27,58,107,.25);
+}
+.sim-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:32px}
+.sim-hero-top h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.sim-hero-top p{font-size:12px;color:rgba(255,255,255,.6);margin-top:6px;max-width:440px;line-height:1.6}
+.sim-controls{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px}
+.sim-control-group{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:20px 22px}
+.sim-control-group label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);display:block;margin-bottom:8px}
+.sim-control-group .ctrl-value{font-family:var(--mono);font-size:28px;font-weight:500;color:#fff;line-height:1}
+.sim-control-group .ctrl-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:4px;margin-bottom:14px}
+
+/* Custom range slider */
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:6px;
+  border-radius:99px;outline:none;cursor:pointer;
+  background:rgba(255,255,255,.2);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--orange);border:3px solid #fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;
+  transition:transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--orange);border:3px solid #fff;cursor:pointer;
+}
+
+/* Results grid */
+.sim-results{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sim-result-card{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;padding:16px 18px;
+}
+.sim-result-card .rc-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.5);margin-bottom:6px}
+.sim-result-card .rc-value{font-family:var(--mono);font-size:20px;font-weight:500;color:#fff;line-height:1.1}
+.sim-result-card .rc-sub{font-size:10px;color:rgba(255,255,255,.45);margin-top:4px}
+.sim-result-card.highlight{background:rgba(94,201,240,.15);border-color:rgba(94,201,240,.4)}
+.sim-result-card.highlight .rc-value{color:#5ec9f0}
+.sim-result-card.green{background:rgba(39,174,96,.15);border-color:rgba(39,174,96,.4)}
+.sim-result-card.green .rc-value{color:#2ecc71}
+.sim-result-card.warn{background:rgba(243,112,33,.15);border-color:rgba(243,112,33,.4)}
+.sim-result-card.warn .rc-value{color:#f0a060}
+
+/* Payback bar */
+.payback-section{margin-top:24px;background:rgba(255,255,255,.05);border-radius:10px;padding:18px 22px}
+.payback-section .pb-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.5);margin-bottom:10px}
+.pb-track{background:rgba(255,255,255,.15);border-radius:99px;height:14px;position:relative;overflow:hidden}
+.pb-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1);position:relative}
+.pb-fill.good{background:linear-gradient(90deg,#27AE60,#2ecc71)}
+.pb-fill.ok{background:linear-gradient(90deg,var(--blue),var(--teal))}
+.pb-fill.slow{background:linear-gradient(90deg,var(--amber),#f0c040)}
+.pb-fill.bad{background:linear-gradient(90deg,var(--red),#e74c3c)}
+.pb-meta{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:rgba(255,255,255,.45);font-family:var(--mono)}
+.pb-verdict{margin-top:10px;font-size:13px;font-weight:600;padding:8px 14px;border-radius:6px;display:inline-block}
+
+/* ── CARDS ── */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:20px 22px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,var(--blue))}
+.card .label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.card .value{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--text)}
+.card .sub{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* ── ASSUMPTIONS ── */
+.assume-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.assume-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  box-shadow:var(--shadow);
+}
+.akey{font-size:12.5px;color:var(--text)}
+.akey small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.aval{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--navy);white-space:nowrap}
+.badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:3px;margin-left:5px;vertical-align:middle}
+.badge-real{background:#e8f5e9;color:#2e7d32}
+.badge-est{background:#fff3e0;color:#e65100}
+.badge-ref{background:#e3f0fb;color:#1565c0}
+
+/* ── TABLES ── */
+.tbl-wrap{overflow-x:auto;border-radius:10px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border)}
+thead tr{background:var(--navy)}
+thead th{color:#fff;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:12px 14px;text-align:left}
+thead th.num{text-align:right}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:nth-child(even){background:#f8fafd}
+tbody tr:hover{background:#eef3fb}
+tbody td{padding:10px 14px;font-size:12.5px}
+tbody td.num{text-align:right;font-family:var(--mono);font-size:12px}
+tfoot td{padding:12px 14px;font-weight:700;background:#EEF3FB;font-size:13px;border-top:2px solid var(--navy)}
+tfoot td.num{text-align:right;font-family:var(--mono)}
+
+/* SCENARIOS */
+.scenario-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.scenario{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+.scenario-header{padding:12px 18px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.scenario-body{padding:16px 18px}
+.scenario-row{display:flex;justify-content:space-between;margin-bottom:7px;font-size:12.5px}
+.scenario-row span:last-child{font-family:var(--mono);font-size:12px;font-weight:500}
+.scenario-divider{border:none;border-top:1px solid var(--border);margin:10px 0}
+.scenario-result{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.scenario-result span:last-child{font-family:var(--mono)}
+
+/* QUAL GRID */
+.qual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.qual-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;display:flex;gap:14px;box-shadow:var(--shadow)}
+.qual-icon{font-size:22px;flex-shrink:0;line-height:1}
+.qual-content .qtitle{font-weight:600;font-size:13px;margin-bottom:4px}
+.qual-content .qdesc{font-size:11.5px;color:var(--muted);line-height:1.55}
+.qual-content .qval{font-size:10.5px;font-weight:700;color:var(--green);margin-top:6px;text-transform:uppercase;letter-spacing:.05em}
+
+/* RISK */
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.pill-alto{background:#fde8e8;color:#b91c1c}
+.pill-medio{background:#fff3cd;color:#856404}
+.pill-bajo{background:#d1fae5;color:#065f46}
+
+/* CONCLUSION */
+.conclusion{background:linear-gradient(135deg,#0d2347 0%,#1B3A6B 100%);color:#fff;border-radius:14px;padding:32px 36px;box-shadow:0 8px 32px rgba(27,58,107,.25)}
+.conclusion h3{font-size:18px;font-weight:800;margin-bottom:12px}
+.conclusion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.conclusion-item{background:rgba(255,255,255,.1);border-radius:8px;padding:16px}
+.conclusion-item .ci-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.55);margin-bottom:5px}
+.conclusion-item .ci-value{font-family:var(--mono);font-size:20px;font-weight:500}
+.conclusion-item .ci-sub{font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px}
+
+.footnote{font-size:11px;color:var(--muted);margin-top:40px;padding-top:20px;border-top:1px solid var(--border);line-height:1.8}
+
+/* Info box */
+.info-box{padding:12px 16px;border-radius:8px;font-size:12px;line-height:1.6}
+.info-box.blue{background:#e3f0fb;color:#1a3a6b;border-left:4px solid var(--blue)}
+.info-box.orange{background:#fff3e0;color:#7c3a00;border-left:4px solid var(--orange)}
+.info-box.green{background:#e8f5e9;color:#1a4a2a;border-left:4px solid var(--green)}
+
+/* Dynamic class for sim card text */
+.dyn-primary{transition:all .3s}
+
+@media(max-width:900px){
+  .sim-controls{grid-template-columns:1fr}
+  .sim-results{grid-template-columns:repeat(2,1fr)}
+  .scenario-wrap{grid-template-columns:1fr}
+  header .header-inner{padding:24px 24px}
+  .wrapper{padding:28px 24px}
+  .disclaimer{padding:10px 24px}
+}
+@media(max-width:560px){
+  .sim-results{grid-template-columns:1fr 1fr}
+  .header-title{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+<div class="header-inner">
+  <div class="header-logos">
+    <img src="data:image/png;base64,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" alt="Protonmed ingeniería médica">
+    <div class="sep"></div>
+    <img src="data:image/png;base64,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" alt="Lemer Pax" style="height:36px">
+  </div>
+  <div class="header-title">
+    <div class="eyebrow">Protonmedical S.A.S. — Análisis Comercial Interactivo</div>
+    <h1>Costo-Beneficio <span>POSIJET®</span><br>SOLCA Cuenca</h1>
+    <div class="sub">Oferta Ref. Nº 20261006 · 10-06-2026 · Válida hasta 09-07-2026</div>
+  </div>
+</div>
+<div class="header-strip"></div>
+</header>
+
+<div class="disclaimer">
+  ⚠️ Todos los valores de inversión y consumibles provienen de la Oferta Referencial Nº 20261006. El precio del estudio PET-FDG (USD 1.990–2.300) es el rango de mercado en Ecuador. Los controles deslizantes permiten simular distintos escenarios.
+</div>
+
+<div class="wrapper">
+
+<!-- ══════════════════════ SIMULADOR INTERACTIVO ══════════════════════ -->
+<section>
+  <div class="section-label"><span class="dot" style="background:var(--teal)"></span>Simulador de Rentabilidad — Ajusta los parámetros y ve los resultados en tiempo real</div>
+
+  <div class="simulator-hero">
+    <div class="sim-hero-top">
+      <div>
+        <h2>🎛️ Simulador Interactivo de Retorno</h2>
+        <p>Mueve los controles para ver cómo cambia el payback, el margen por estudio y el retorno anual según el volumen de estudios y el precio que SOLCA defina.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.08);border-radius:10px;padding:14px 20px;text-align:center;min-width:160px">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.5);margin-bottom:4px">Inversión Total</div>
+        <div style="font-family:var(--mono);font-size:26px;font-weight:700;color:#fff">$172.500</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.4)">+ IVA · Todo incluido</div>
+      </div>
+    </div>
+
+    <div class="sim-controls">
+      <div class="sim-control-group">
+        <label>Precio por estudio PET-FDG (USD)</label>
+        <div class="ctrl-value">$<span id="precioVal">2.100</span></div>
+        <div class="ctrl-sub">Rango mercado Ecuador: $1.990 – $2.300</div>
+        <input type="range" id="precioRange" min="1990" max="2300" value="2100" step="10">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.35);margin-top:4px;font-family:var(--mono)">
+          <span>$1.990</span><span>$2.145 (media)</span><span>$2.300</span>
+        </div>
+      </div>
+      <div class="sim-control-group">
+        <label>Estudios PET mensuales</label>
+        <div class="ctrl-value"><span id="estudiosVal">30</span> estudios</div>
+        <div class="ctrl-sub">Estimado inicial SOLCA Cuenca: 30/mes</div>
+        <input type="range" id="estudiosRange" min="10" max="80" value="30" step="1">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.35);margin-top:4px;font-family:var(--mono)">
+          <span>10</span><span>30 (SOLCA)</span><span>80</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-results">
+      <div class="sim-result-card">
+        <div class="rc-label">Costo consumibles / estudio</div>
+        <div class="rc-value dyn-primary" id="costoPorEstudio">$130</div>
+        <div class="rc-sub">Kit madre prorrateado + kit paciente + filtro + aguja</div>
+      </div>
+      <div class="sim-result-card highlight">
+        <div class="rc-label">Margen neto / estudio</div>
+        <div class="rc-value dyn-primary" id="margenEstudio">$1.970</div>
+        <div class="rc-sub">Precio – consumibles (sin radiofármaco ni personal)</div>
+      </div>
+      <div class="sim-result-card green">
+        <div class="rc-label">Ingreso neto anual</div>
+        <div class="rc-value dyn-primary" id="ingresoAnual">$709.200</div>
+        <div class="rc-sub">Margen × estudios × 12 meses</div>
+      </div>
+      <div class="sim-result-card warn">
+        <div class="rc-label">Consumibles anuales</div>
+        <div class="rc-value dyn-primary" id="consumiblesAnual">$46.800</div>
+        <div class="rc-sub">Costo total operativo consumibles / año</div>
+      </div>
+    </div>
+
+    <div class="payback-section">
+      <div class="pb-label">Recuperación de inversión (USD 172.500)</div>
+      <div class="pb-track">
+        <div class="pb-fill ok" id="pbFill" style="width:30%"></div>
+      </div>
+      <div class="pb-meta">
+        <span>Hoy</span>
+        <span id="pbLabel">Payback: calculando...</span>
+        <span>10 años</span>
+      </div>
+      <div id="pbVerdict" class="pb-verdict" style="background:rgba(0,160,198,.2);color:#5ec9f0;margin-top:10px">
+        Calculando...
+      </div>
+    </div>
+
+    <div style="margin-top:16px;background:rgba(255,255,255,.06);border-radius:8px;padding:12px 16px;font-size:11px;color:rgba(255,255,255,.5);line-height:1.7">
+      ⚠️ <strong style="color:rgba(255,255,255,.75)">Nota importante:</strong> El margen calculado deduce únicamente el costo de consumibles del Posijet (kit madre, kit paciente, filtro, aguja). 
+      <strong style="color:rgba(255,255,255,.75)">No incluye</strong> el costo del radiofármaco (FDG/Ga-68), salarios del personal de medicina nuclear, ni costos operativos adicionales de SOLCA. El payback real será mayor una vez se descuenten esos factores.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ SUPUESTOS ══════════════════════ -->
+<section>
+  <div class="section-label"><span class="dot" style="background:var(--blue)"></span>1. Supuestos del Análisis — Datos Reales</div>
+  <div class="assume-grid">
+    <div class="assume-item"><div class="akey">Precio con descuento 25%<small>Oferta Ref. Nº 20261006</small></div><div class="aval">$172.500 + IVA <span class="badge badge-real">real</span></div></div>
+    <div class="assume-item"><div class="akey">Garantía equipo<small>Ítem WFORM</small></div><div class="aval">24 meses <span class="badge badge-real">real</span></div></div>
+    <div class="assume-item"><div class="akey">Garantía mano de obra adicional<small>Ítem WFORM1</small></div><div class="aval">+12 meses <span class="badge badge-real">real</span></div></div>
+    <div class="assume-item"><div class="akey">Forma de pago<small>40% firma · 30% embarque · 30% entrega</small></div><div class="aval">3 tramos <span class="badge badge-real">real</span></div></div>
+    <div class="assume-item"><div class="akey">Plazo de entrega<small>Desde anticipo + documentación</small></div><div class="aval">150 días <span class="badge badge-real">real</span></div></div>
+    <div class="assume-item"><div class="akey">Lugar de entrega<small>Oferta Ref.</small></div><div class="aval">Cuenca <span class="badge badge-real">real</span></div></div>
+    <div class="assume-item"><div class="akey">Estudios PET mensuales estimados<small>Declarado por SOLCA Cuenca</small></div><div class="aval">30 estudios <span class="badge badge-est">SOLCA</span></div></div>
+    <div class="assume-item"><div class="akey">Precio estudio PET-FDG en Ecuador<small>Rango de mercado referencial</small></div><div class="aval">$1.990–$2.300 <span class="badge badge-ref">mercado</span></div></div>
+    <div class="assume-item"><div class="akey">Kit solución madre / producción<small>Precio Protonmed → SOLCA</small></div><div class="aval">$120,00 <span class="badge badge-real">real</span></div></div>
+    <div class="assume-item"><div class="akey">Kit paciente (1 por paciente)<small>Precio Protonmed → SOLCA</small></div><div class="aval">$25,00 <span class="badge badge-real">real</span></div></div>
+    <div class="assume-item"><div class="akey">Filtro Millex 0,22 µm (1 por paciente)<small>Precio Protonmed → SOLCA</small></div><div class="aval">$15,00 <span class="badge badge-real">real</span></div></div>
+    <div class="assume-item"><div class="akey">Aguja Sterican 0,9×70 mm (1 por paciente)<small>Precio Protonmed → SOLCA</small></div><div class="aval">$2,00 <span class="badge badge-real">real</span></div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════ INVERSIÓN ══════════════════════ -->
+<section>
+  <div class="section-label"><span class="dot" style="background:var(--navy)"></span>2. Inversión Inicial — Todo Incluido en el Precio</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Ítem</th><th>Ref.</th><th>Descripción</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong></td><td>00019530_C</td><td>Sistema POSIJET V3 — incluye conos guía y juego de cuñas</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>2</strong></td><td>00017460</td><td>Kit inicio: 10 kits madre + 100 kits paciente + filtros + agujas</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>3</strong></td><td>00017461</td><td>Kit formación y puesta en marcha: 5 kits madre + 10 kits paciente</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>4</strong></td><td>POSIKIT1B</td><td>30 kits de solución madre (1 caja)</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>5</strong></td><td>POSIKIT2</td><td>100 kits para paciente (1 caja)</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>6</strong></td><td>00018783</td><td>100 filtros Millex 0,22 µm</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>7</strong></td><td>00018784</td><td>100 agujas Sterican 0,9×70 mm 20G</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>8</strong></td><td>FORM1</td><td>Puesta en marcha: verificación mecánica, parámetros, conectividad</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>9</strong></td><td>FORM2</td><td>Capacitación 6-7 módulos: médicos, físicos, usuarios clave</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>10</strong></td><td>FORM3</td><td>Soporte presencial durante primeras inyecciones a pacientes</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>11</strong></td><td>WFORM</td><td>Garantía 24 meses desde instalación</td><td>✅ Incluido</td></tr>
+        <tr><td><strong>12</strong></td><td>WFORM1</td><td>Garantía mano de obra 12 meses adicionales (meses 25–36)</td><td>✅ Incluido</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3"><strong>TOTAL — con 25% de descuento aplicado</strong></td><td><strong>USD 172.500 + IVA</strong></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="info-box orange" style="margin-top:12px">
+    <strong>No incluido (responsabilidad SOLCA):</strong> adecuación de sala, blindaje radiológico (plomado), permisos municipales, anclajes y maniobras especiales de instalación. Requieren evaluación independiente de ingeniería civil y radiofísica.
+  </div>
+</section>
+
+<!-- ══════════════════════ CONSUMIBLES ══════════════════════ -->
+<section>
+  <div class="section-label"><span class="dot" style="background:var(--orange)"></span>3. Costo Operativo de Consumibles (escenario base 30 estudios/mes)</div>
+  <div class="cards" style="margin-bottom:18px">
+    <div class="card" style="--accent:var(--navy)"><div class="label">Kits madre/mes</div><div class="value">22 uds.</div><div class="sub">1 por día hábil de producción × $120</div></div>
+    <div class="card" style="--accent:var(--blue)"><div class="label">Kits paciente/mes</div><div class="value">30 uds.</div><div class="sub">1 por estudio × $25</div></div>
+    <div class="card" style="--accent:var(--orange)"><div class="label">Filtros Millex/mes</div><div class="value">30 uds.</div><div class="sub">1 por estudio × $15</div></div>
+    <div class="card" style="--accent:var(--green)"><div class="label">Agujas Sterican/mes</div><div class="value">30 uds.</div><div class="sub">1 por estudio × $2</div></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Consumible</th><th class="num">Uds./mes</th><th class="num">Precio unit.</th><th class="num">Total/mes</th><th class="num">Total/año</th></tr></thead>
+      <tbody>
+        <tr><td>Kit solución madre POSIKIT1B</td><td class="num">22</td><td class="num">$120,00</td><td class="num">$2.640</td><td class="num">$31.680</td></tr>
+        <tr><td>Kit paciente POSIKIT2</td><td class="num">30</td><td class="num">$25,00</td><td class="num">$750</td><td class="num">$9.000</td></tr>
+        <tr><td>Filtro Millex 0,22 µm</td><td class="num">30</td><td class="num">$15,00</td><td class="num">$450</td><td class="num">$5.400</td></tr>
+        <tr><td>Aguja Sterican 0,9×70 mm 20G</td><td class="num">30</td><td class="num">$2,00</td><td class="num">$60</td><td class="num">$720</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3"><strong>TOTAL</strong></td><td class="num"><strong>$3.900</strong></td><td class="num"><strong>$46.800</strong></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="info-box blue" style="margin-top:12px">
+    <strong>Costo consumible por estudio: USD 130</strong> | Kit madre prorrateado: $88 (=$2.640÷30) + Kit paciente: $25 + Filtro: $15 + Aguja: $2.<br>
+    El kit madre es el único costo relativamente fijo por día de producción — a mayor concentración de pacientes/jornada, el costo unitario baja.
+  </div>
+</section>
+
+<!-- ══════════════════════ ESCENARIOS ══════════════════════ -->
+<section>
+  <div class="section-label"><span class="dot" style="background:var(--green)"></span>4. Escenarios de Volumen — Costo de Consumibles</div>
+  <div class="scenario-wrap">
+    <div class="scenario">
+      <div class="scenario-header" style="background:var(--red)">Conservador — 20 estudios/mes</div>
+      <div class="scenario-body">
+        <div class="scenario-row"><span>Kits madre (15 prod.)</span><span>$1.800</span></div>
+        <div class="scenario-row"><span>Kits paciente (20)</span><span>$500</span></div>
+        <div class="scenario-row"><span>Filtros (20)</span><span>$300</span></div>
+        <div class="scenario-row"><span>Agujas (20)</span><span>$40</span></div>
+        <hr class="scenario-divider">
+        <div class="scenario-result"><span>Total/mes</span><span>$2.640</span></div>
+        <div class="scenario-result" style="font-size:12px;font-weight:500;color:var(--muted);margin-top:5px"><span>Costo/estudio</span><span>$132</span></div>
+        <div class="scenario-result" style="font-size:12px;font-weight:500;color:var(--muted)"><span>Consumibles/año</span><span>$31.680</span></div>
+      </div>
+    </div>
+    <div class="scenario" style="border-color:var(--navy);border-width:2px">
+      <div class="scenario-header" style="background:var(--navy)">Base — 30 estudios/mes ★ SOLCA</div>
+      <div class="scenario-body">
+        <div class="scenario-row"><span>Kits madre (22 prod.)</span><span>$2.640</span></div>
+        <div class="scenario-row"><span>Kits paciente (30)</span><span>$750</span></div>
+        <div class="scenario-row"><span>Filtros (30)</span><span>$450</span></div>
+        <div class="scenario-row"><span>Agujas (30)</span><span>$60</span></div>
+        <hr class="scenario-divider">
+        <div class="scenario-result"><span>Total/mes</span><span>$3.900</span></div>
+        <div class="scenario-result" style="font-size:12px;font-weight:500;color:var(--muted);margin-top:5px"><span>Costo/estudio</span><span>$130</span></div>
+        <div class="scenario-result" style="font-size:12px;font-weight:500;color:var(--muted)"><span>Consumibles/año</span><span>$46.800</span></div>
+      </div>
+    </div>
+    <div class="scenario">
+      <div class="scenario-header" style="background:var(--green)">Optimista — 50 estudios/mes</div>
+      <div class="scenario-body">
+        <div class="scenario-row"><span>Kits madre (22 prod.)</span><span>$2.640</span></div>
+        <div class="scenario-row"><span>Kits paciente (50)</span><span>$1.250</span></div>
+        <div class="scenario-row"><span>Filtros (50)</span><span>$750</span></div>
+        <div class="scenario-row"><span>Agujas (50)</span><span>$100</span></div>
+        <hr class="scenario-divider">
+        <div class="scenario-result"><span>Total/mes</span><span>$4.740</span></div>
+        <div class="scenario-result" style="font-size:12px;font-weight:500;color:var(--muted);margin-top:5px"><span>Costo/estudio</span><span>$94,80</span></div>
+        <div class="scenario-result" style="font-size:12px;font-weight:500;color:var(--muted)"><span>Consumibles/año</span><span>$56.880</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="info-box blue" style="margin-top:12px">
+    El kit madre es relativamente fijo (1 por día de producción). Con 50 estudios en 22 días hábiles, el kit madre sigue siendo 1/día: el costo por estudio baja significativamente a mayor volumen.
+  </div>
+</section>
+
+<!-- ══════════════════════ BENEFICIOS CUALITATIVOS ══════════════════════ -->
+<section>
+  <div class="section-label"><span class="dot" style="background:var(--green)"></span>5. Beneficios Operacionales (Fuente: Especificaciones Técnicas Lemer Pax 08/2023)</div>
+  <div class="qual-grid">
+    <div class="qual-card"><div class="qual-icon">⚡</div><div class="qual-content"><div class="qtitle">Ciclo ultrarrápido</div><div class="qdesc">Preparación de dosis en 50 segundos. Inyección completa con enjuagues en menos de 1 min 30 seg. Optimiza el flujo de pacientes por jornada.</div><div class="qval">↓ &lt;2 min por paciente</div></div></div>
+    <div class="qual-card"><div class="qual-icon">🛡️</div><div class="qual-content"><div class="qtitle">Protección radiológica del personal</div><div class="qdesc">Tasa de dosis &lt;25 µSv/h a 5 cm de las paredes con 37 GBq de ¹⁸F. Efecto pantalla protege al operador durante inyección. Reduce exposición acumulada del equipo.</div><div class="qval">Cumple norma ASN n.º 32</div></div></div>
+    <div class="qual-card"><div class="qual-icon">🎯</div><div class="qual-content"><div class="qtitle">Precisión y fiabilidad</div><div class="qdesc">Precisión de medición ±2%. Modo Terapia: precisión &gt;99% de prescripción. Activímetro Scintidose clase Im integrado, sin tiempo de calentamiento.</div><div class="qval">Alta fiabilidad diagnóstica</div></div></div>
+    <div class="qual-card"><div class="qual-icon">🔒</div><div class="qual-content"><div class="qtitle">Seguridad del paciente</div><div class="qdesc">Detector de burbujas de aire en tiempo real. Sensor de fuerza para detener inyección ante contrapresión. Filtro 0,22 µm garantiza esterilidad del fármaco.</div><div class="qval">Múltiples capas de seguridad activa</div></div></div>
+    <div class="qual-card"><div class="qual-icon">🏥</div><div class="qual-content"><div class="qtitle">Versatilidad completa</div><div class="qdesc">Compatible con ¹⁸F (FDG, DOPA, PSMA…), ⁶⁸Ga, ¹³N-amoníaco (PET cardíaco), ⁹⁹ᵐTc (SPECT) y ¹⁷⁷Lu (terapia RIV). Diagnóstico + Terapia teranóstica.</div><div class="qval">Todas las energías · Diagnóstico + Terapia</div></div></div>
+    <div class="qual-card"><div class="qual-icon">📊</div><div class="qual-content"><div class="qtitle">Trazabilidad digital integrada</div><div class="qdesc">App web: planificación, historial CSV/XML, controles de calidad. Lectura de código de barras de kits. Compatible DICOM/HL7, Wifi/Ethernet.</div><div class="qval">Integración HIS/RIS/PACS</div></div></div>
+    <div class="qual-card"><div class="qual-icon">🔋</div><div class="qual-content"><div class="qtitle">Autonomía 8 horas</div><div class="qdesc">Batería independiente de 8h. Asistencia motorizada hasta 2 km/h. Desconexión automática tras 5 min de inmovilización. Operación sin interrupciones.</div><div class="qval">Sin dependencia de red eléctrica</div></div></div>
+    <div class="qual-card"><div class="qual-icon">📋</div><div class="qual-content"><div class="qtitle">Certificación EU-MDR</div><div class="qdesc">Cumple Reglamento UE 2017/745 Clase IIb. Normas CEI 60601-1, CEI 60601-1-2, IEC 62304. Compatible RGPD. Certificado uso pediátrico &gt;1 año.</div><div class="qval">EU-MDR Certified · Clase IIb</div></div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════ RIESGOS ══════════════════════ -->
+<section>
+  <div class="section-label"><span class="dot" style="background:var(--red)"></span>6. Riesgos Identificados y Mitigaciones</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Riesgo</th><th>Nivel</th><th>Mitigación</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Volumen de estudios menor al estimado en la etapa inicial</strong></td><td><span class="pill pill-alto">Alto</span></td><td>A menor volumen, el costo del kit madre sube por estudio. El payback se extiende. Crítico planificar captación de pacientes antes del arranque.</td></tr>
+        <tr><td><strong>Disponibilidad del radiofármaco (FDG/Ga-68) en Cuenca</strong></td><td><span class="pill pill-alto">Alto</span></td><td>El POSIJET inyecta; el FDG debe provenir de un ciclotrón o proveedor certificado. Variable completamente independiente de este equipo.</td></tr>
+        <tr><td><strong>Costos de preinstalación (sala, blindaje) no cotizados</strong></td><td><span class="pill pill-alto">Alto</span></td><td>Responsabilidad de SOLCA según T&C. Requieren evaluación de ingeniería civil y radiofísica independiente antes de comprometer presupuesto.</td></tr>
+        <tr><td><strong>Demora en entrega por cadena de abastecimiento</strong></td><td><span class="pill pill-medio">Medio</span></td><td>Plazo ofertado 150 días. Los T&C contemplan exención por disrupciones de supply chain.</td></tr>
+        <tr><td><strong>Variación de precios de consumibles en el tiempo</strong></td><td><span class="pill pill-medio">Medio</span></td><td>Los precios actuales son de Protonmed a SOLCA. Negociar contrato de suministro a largo plazo para estabilizar costos.</td></tr>
+        <tr><td><strong>Mantenimiento post-garantía (a partir del mes 37)</strong></td><td><span class="pill pill-medio">Medio</span></td><td>La garantía cubre 36 meses (equipo + mano de obra). A partir del mes 37, prever contrato de servicio con Protonmedical.</td></tr>
+        <tr><td><strong>Capacitación del personal</strong></td><td><span class="pill pill-bajo">Bajo</span></td><td>La oferta incluye FORM2 (6-7 módulos teóricos/prácticos) + FORM3 (soporte en primeras inyecciones reales). Riesgo gestionado.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════ CONCLUSIÓN ══════════════════════ -->
+<section>
+  <div class="section-label"><span class="dot" style="background:var(--navy)"></span>7. Síntesis Ejecutiva</div>
+  <div class="conclusion">
+    <h3>Resumen del Análisis</h3>
+    <p style="font-size:13px;color:rgba(255,255,255,.8);line-height:1.75;max-width:820px">
+      Con una inversión total de <strong>USD 172.500 + IVA</strong> (equipo completo, formación, consumibles iniciales y garantía extendida 36 meses), el POSIJET representa una solución técnicamente completa para el servicio PET de SOLCA Cuenca.
+      A 30 estudios/mes y un precio de mercado de USD 1.990–2.300, el margen bruto sobre consumibles del equipo (<strong>$1.860–$2.170 por estudio</strong>) permite recuperar la inversión en un plazo corto — siempre condicionado al costo del radiofármaco, el personal y la infraestructura.
+    </p>
+    <div class="conclusion-grid">
+      <div class="conclusion-item"><div class="ci-label">Inversión total (c/ descuento)</div><div class="ci-value">$172.500</div><div class="ci-sub">+ IVA · Todo incluido en 12 ítems</div></div>
+      <div class="conclusion-item"><div class="ci-label">Costo consumibles/estudio</div><div class="ci-value">$130,00</div><div class="ci-sub">Base: 30 estudios/mes</div></div>
+      <div class="conclusion-item"><div class="ci-label">Precio estudio PET-FDG</div><div class="ci-value">$1.990–$2.300</div><div class="ci-sub">Rango mercado Ecuador</div></div>
+      <div class="conclusion-item"><div class="ci-label">Margen bruto / estudio</div><div class="ci-value">$1.860–$2.170</div><div class="ci-sub">Precio − consumibles equipo</div></div>
+      <div class="conclusion-item"><div class="ci-label">Garantía total</div><div class="ci-value">36 meses</div><div class="ci-sub">24 equipo + 12 mano de obra</div></div>
+      <div class="conclusion-item"><div class="ci-label">Ciclo por paciente</div><div class="ci-value">&lt; 2 min</div><div class="ci-sub">50 seg prep + &lt;90 seg inyección</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="footnote">
+  <strong>Fuentes de datos:</strong><br>
+  [1] Oferta Referencial Nº 20261006, PROTONMEDICAL S.A.S., 10-06-2026 para SOLCA Cuenca.<br>
+  [2] Catálogo técnico POSIJET® Lemer Pax, actualización 08/2023.<br>
+  [3] Precios de consumibles comunicados por PROTONMEDICAL S.A.S. para SOLCA Cuenca.<br>
+  [4] Volumen de 30 estudios/mes: estimado declarado por SOLCA Cuenca.<br>
+  [5] Precio del estudio PET-FDG (USD 1.990–2.300): rango de mercado referencial en Ecuador. No es un precio definido por Protonmedical.<br>
+  <br>
+  <strong>No incluido en este análisis:</strong> costo del radiofármaco, salarios del personal de medicina nuclear, costos de adecuación e infraestructura de sala. El análisis de rentabilidad completo requiere que SOLCA incorpore esas variables.<br>
+  <br>
+  Elaborado por: <strong>Protonmedical S.A.S.</strong> · Vía a la Costa y Av. 66, Guayaquil, Ecuador · +593 992523452 · www.protonmed.com.ec
+</div>
+
+</div><!-- /wrapper -->
+
+<script>
+// ── SIMULATOR LOGIC ──
+const INVERSION = 172500;
+const KIT_MADRE_PRECIO = 120;
+const KIT_PACIENTE_PRECIO = 25;
+const FILTRO_PRECIO = 15;
+const AGUJA_PRECIO = 2;
+const DIAS_HABILES = 22;
+
+function calcKitsMadre(estudios) {
+  // Studies per day: estudios/22. If >0 studies expected any given day, use 1 kit.
+  // Conservative: ceil(estudios / 22) * 1 capped at 22 days
+  const studiosPerDay = estudios / DIAS_HABILES;
+  // Days with patients (minimum 1 if studies>0, max 22)
+  let diasConPacientes;
+  if (estudios <= DIAS_HABILES) {
+    diasConPacientes = estudios; // 1 patient per day
+  } else {
+    diasConPacientes = DIAS_HABILES; // every day has patients
+  }
+  return diasConPacientes;
+}
+
+function fmt(n) {
+  if (Math.abs(n) >= 1000000) return '$' + (n/1000000).toFixed(2) + 'M';
+  if (Math.abs(n) >= 1000) return '$' + Math.round(n).toLocaleString('es-EC');
+  return '$' + n.toFixed(0);
+}
+
+function fmtDec(n) {
+  return '$' + n.toLocaleString('es-EC', {minimumFractionDigits:0, maximumFractionDigits:0});
+}
+
+function update() {
+  const precio = parseInt(document.getElementById('precioRange').value);
+  const estudios = parseInt(document.getElementById('estudiosRange').value);
+
+  document.getElementById('precioVal').textContent = precio.toLocaleString('es-EC');
+  document.getElementById('estudiosVal').textContent = estudios;
+
+  // Consumibles
+  const kitsMadre = calcKitsMadre(estudios);
+  const costokitsMadre = kitsMadre * KIT_MADRE_PRECIO;
+  const costoKitsPaciente = estudios * KIT_PACIENTE_PRECIO;
+  const costoFiltros = estudios * FILTRO_PRECIO;
+  const costoAgujas = estudios * AGUJA_PRECIO;
+  const totalConsumiblesMes = costokitsMadre + costoKitsPaciente + costoFiltros + costoAgujas;
+  const totalConsumiblesAnio = totalConsumiblesMes * 12;
+
+  const costoPorEstudio = estudios > 0 ? totalConsumiblesMes / estudios : 0;
+  const margenEstudio = precio - costoPorEstudio;
+  const ingresoNetoMes = margenEstudio * estudios;
+  const ingresoNetoAnio = ingresoNetoMes * 12;
+
+  // Payback
+  const paybackMeses = ingresoNetoMes > 0 ? INVERSION / ingresoNetoMes : Infinity;
+  const paybackAnios = paybackMeses / 12;
+
+  // Update DOM
+  document.getElementById('costoPorEstudio').textContent = fmtDec(costoPorEstudio);
+  document.getElementById('margenEstudio').textContent = fmtDec(margenEstudio);
+  document.getElementById('ingresoAnual').textContent = fmtDec(ingresoNetoAnio);
+  document.getElementById('consumiblesAnual').textContent = fmtDec(totalConsumiblesAnio);
+
+  // Payback bar (10 años = 100%)
+  const pct = Math.min(100, (paybackMeses / 120) * 100);
+  const fill = document.getElementById('pbFill');
+  fill.style.width = pct + '%';
+
+  let fillClass = 'pb-fill ';
+  let verdictText = '';
+  let verdictStyle = '';
+
+  if (!isFinite(paybackMeses) || paybackMeses <= 0) {
+    fillClass += 'bad';
+    verdictText = '⚠️ Con estos parámetros no hay recuperación — revisar precio o volumen';
+    verdictStyle = 'background:rgba(192,57,43,.25);color:#ff8080';
+  } else if (paybackAnios <= 1) {
+    fillClass += 'good';
+    verdictText = '✅ Retorno excelente — menos de 1 año (solo consumibles POSIJET)';
+    verdictStyle = 'background:rgba(39,174,96,.2);color:#2ecc71';
+  } else if (paybackAnios <= 2) {
+    fillClass += 'good';
+    verdictText = `✅ Retorno muy sólido — ${paybackAnios.toFixed(1)} años (solo consumibles POSIJET)`;
+    verdictStyle = 'background:rgba(39,174,96,.2);color:#2ecc71';
+  } else if (paybackAnios <= 3.5) {
+    fillClass += 'ok';
+    verdictText = `📊 Retorno razonable — ${paybackAnios.toFixed(1)} años (solo consumibles POSIJET)`;
+    verdictStyle = 'background:rgba(0,160,198,.2);color:#5ec9f0';
+  } else if (paybackAnios <= 5) {
+    fillClass += 'slow';
+    verdictText = `⏳ Retorno moderado — ${paybackAnios.toFixed(1)} años — aumentar volumen acelera el payback`;
+    verdictStyle = 'background:rgba(230,126,34,.2);color:#f0a060';
+  } else {
+    fillClass += 'bad';
+    verdictText = `⚠️ Retorno lento — ${paybackAnios.toFixed(1)} años — revisar volumen de estudios`;
+    verdictStyle = 'background:rgba(192,57,43,.2);color:#ff8080';
+  }
+
+  fill.className = fillClass;
+  document.getElementById('pbLabel').textContent = isFinite(paybackMeses)
+    ? `Payback en ${paybackAnios.toFixed(1)} años (${Math.round(paybackMeses)} meses)`
+    : 'Sin recuperación';
+
+  const verdict = document.getElementById('pbVerdict');
+  verdict.textContent = verdictText;
+  verdict.style.cssText = 'margin-top:10px;padding:8px 14px;border-radius:6px;display:inline-block;font-size:13px;font-weight:600;' + verdictStyle;
+}
+
+document.getElementById('precioRange').addEventListener('input', update);
+document.getElementById('estudiosRange').addEventListener('input', update);
+update();
+</script>
+
+</body>
+</html>
